@@ -20,6 +20,11 @@ COPY --from=build /out/servico-auditoria /servico-auditoria
 # arquivo por volume e aponte CATALOGO_ACOES para ele.
 COPY config/acoes.json /config/acoes.json
 ENV CATALOGO_ACOES=/config/acoes.json
+# Filtros do executor, também embutidos. Mesma regra: para trocar sem
+# rebuild, monte outro arquivo e aponte FILTROS_EXECUCAO para ele.
+COPY config/filtros.json /config/filtros.json
+ENV FILTROS_EXECUCAO=/config/filtros.json
 USER nonroot:nonroot
-EXPOSE 8080
+# 8080: consulta. 8081: publicação (só sobe com AUDITORIA_TOKEN_PUBLICACAO).
+EXPOSE 8080 8081
 ENTRYPOINT ["/servico-auditoria"]
