@@ -83,7 +83,7 @@ func exigirTokenDeServico(esperado string, log *slog.Logger) func(http.HandlerFu
 				subtle.ConstantTimeCompare(resumoRecebido[:], resumoEsperado[:]) == 1
 			if !valido {
 				// Nunca registrar o token (nem o recebido): só onde e de quem.
-				log.WarnContext(r.Context(), "consulta sem token de serviço válido",
+				log.WarnContext(r.Context(), "requisição sem token de serviço válido",
 					"caminho", r.URL.Path, "origem", r.RemoteAddr)
 				w.Header().Set("WWW-Authenticate", "Bearer")
 				responderErro(w, http.StatusUnauthorized, "não autorizado")
@@ -260,7 +260,7 @@ func RodarServidor(ctx context.Context, endereco string, rotas http.Handler, log
 	// ListenAndServe bloqueia, então roda numa goroutine e avisa pelo canal.
 	falhou := make(chan error, 1)
 	go func() { falhou <- servidor.ListenAndServe() }()
-	log.Info("api de consulta no ar", "endereco", endereco)
+	log.Info("servidor http no ar", "endereco", endereco)
 
 	// select espera o que acontecer primeiro: erro do servidor ou pedido de desligamento.
 	select {

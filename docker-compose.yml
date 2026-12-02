@@ -149,8 +149,12 @@ services:
       # Segredo que a API do gerenciador apresenta para consultar. Vem do .env
       # (fora do git); sem ele o compose nem sobe. Modelo em .env.example.
       AUDITORIA_TOKEN_SERVICO: ${AUDITORIA_TOKEN_SERVICO:?defina AUDITORIA_TOKEN_SERVICO no .env (veja .env.example)}
+      # Opcional: liga a rota de publicação (o gatilho) na porta 8081.
+      # Vazia = desligada. Precisa ser diferente do token de consulta.
+      AUDITORIA_TOKEN_PUBLICACAO: ${AUDITORIA_TOKEN_PUBLICACAO:-}
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8080:8080" # consulta
+      - "127.0.0.1:8081:8081" # publicação
 
 volumes:
   cassandra-dados:
