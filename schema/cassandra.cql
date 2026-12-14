@@ -6,7 +6,7 @@ CREATE KEYSPACE IF NOT EXISTS auditoria
   WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
 
 -- No Cassandra, cada tabela responde a UMA pergunta. Por isso o mesmo
--- registro é gravado em duas tabelas, juntas, num BATCH.
+-- registro é gravado nas duas tabelas (entity_history e user_actions).
 -- Em ambas, o id na chave torna a gravação idempotente: reprocessar a mesma
 -- mensagem cai na mesma linha, sem duplicar.
 --
@@ -16,7 +16,7 @@ CREATE KEYSPACE IF NOT EXISTS auditoria
 
 -- Pergunta: "qual a linha do tempo da solicitação X?"
 -- (quem pediu, quem mexeu, quem aprovou, em ordem cronológica)
-CREATE TABLE IF NOT EXISTS auditoria.historico_por_entidade (
+CREATE TABLE IF NOT EXISTS auditoria.entity_history (
   entidade      text,
   entidade_id   text,
   ocorrido_em   timestamp,
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS auditoria.historico_por_entidade (
 
 -- Pergunta: "o que o usuário X fez no dia D?"
 -- O dia na chave mantém cada partição com tamanho limitado.
-CREATE TABLE IF NOT EXISTS auditoria.acoes_por_usuario (
+CREATE TABLE IF NOT EXISTS auditoria.user_actions (
   usuario_id    text,
   dia           date,
   ocorrido_em   timestamp,
@@ -55,12 +55,3 @@ CREATE TABLE IF NOT EXISTS auditoria.acoes_por_usuario (
   PRIMARY KEY ((usuario_id, dia), ocorrido_em, id)
 ) WITH CLUSTERING ORDER BY (ocorrido_em DESC, id ASC);
 
--- Contrato v2 (23/11/2026): quem já tinha as tabelas da v1 ganha as colunas
--- novas aqui. "ADD IF NOT EXISTS" (Cassandra 4.1+) deixa o arquivo idempotente:
--- pode rodar quantas vezes quiser.
-ALTER TABLE auditoria.historico_por_entidade ADD IF NOT EXISTS tipo_usuario text;
-ALTER TABLE auditoria.historico_por_entidade ADD IF NOT EXISTS municipio_id text;
-ALTER TABLE auditoria.historico_por_entidade ADD IF NOT EXISTS requisicao_id text;
-ALTER TABLE auditoria.acoes_por_usuario ADD IF NOT EXISTS tipo_usuario text;
-ALTER TABLE auditoria.acoes_por_usuario ADD IF NOT EXISTS municipio_id text;
-ALTER TABLE auditoria.acoes_por_usuario ADD IF NOT EXISTS requisicao_id text;

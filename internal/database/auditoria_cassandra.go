@@ -56,13 +56,13 @@ const (
 	// chave: os ids da plataforma são UUID globais, então (entidade,
 	// entidade_id) já não colide entre municípios.
 	inserirHistorico = `
-INSERT INTO historico_por_entidade
+INSERT INTO entity_history
   (entidade, entidade_id, ocorrido_em, id, acao, usuario_id, tipo_usuario, municipio_id,
    motivo, origem, requisicao_id, dados, alertas, recebido_em)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 	inserirPorUsuario = `
-INSERT INTO acoes_por_usuario
+INSERT INTO user_actions
   (usuario_id, dia, ocorrido_em, id, acao, entidade, entidade_id, tipo_usuario, municipio_id,
    motivo, origem, requisicao_id, dados, alertas, recebido_em)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
